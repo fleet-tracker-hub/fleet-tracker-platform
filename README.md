@@ -6,6 +6,10 @@ These credentials are for this machine only.
 
 Learning FusionAuth and OAuth first? Read [`docs/fusionauth-oauth-primer.md`](docs/fusionauth-oauth-primer.md).
 
+API style + agreed FL-1…FL-5 mock responses (Brian web / William API): [`docs/api-style-decision.md`](docs/api-style-decision.md) and [`contracts/fleet-api/`](contracts/fleet-api/).
+
+FL-1 Spring API (Java 25): [`services/shipment-api/`](services/shipment-api/) — `./bin/run.sh` then `./bin/demo-fl1.sh`.
+
 ## Start
 
 From the repo root (or anywhere):

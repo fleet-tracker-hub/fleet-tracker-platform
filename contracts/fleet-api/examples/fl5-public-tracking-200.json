@@ -1,0 +1,40 @@
+{
+  "trackingToken": "trk_public_allow_9f3c",
+  "shipmentId": "shp_01JDEMO000000000000000001",
+  "status": "in_transit",
+  "customerDisplayName": "Harbor Coffee",
+  "stopLabel": "12 Atlantic Ave",
+  "eta": {
+    "windowStart": "2026-12-02T18:30:00.000Z",
+    "windowEnd": "2026-12-02T19:00:00.000Z",
+    "confidence": "MEDIUM"
+  },
+  "lastPosition": {
+    "lat": 42.3601,
+    "lng": -71.0589,
+    "observedAt": "2026-12-02T18:10:02.000Z",
+    "feedTime": "2026-12-02T18:10:01.000Z",
+    "stale": false
+  },
+  "milestonesPublic": [
+    { "type": "BOOKED", "occurredAt": "2026-12-02T15:00:00.000Z" },
+    { "type": "IN_TRANSIT", "occurredAt": "2026-12-02T18:12:00.000Z" }
+  ],
+  "allowlist": {
+    "fields": [
+      "status",
+      "customerDisplayName",
+      "stopLabel",
+      "eta",
+      "lastPosition",
+      "milestonesPublic"
+    ],
+    "deniedFields": [
+      "driverUserId",
+      "driverPhone",
+      "vehicleId",
+      "internalNotes",
+      "failureReason"
+    ]
+  }
+}

@@ -149,7 +149,7 @@ Redirect URIs already allowlisted: `http://localhost:3000/oauth-redirect`.
 
 `/api/login` is convenient for demos. Product MFEs should prefer OAuth (`/oauth2/...`) so you’re speaking the same protocol every library expects.
 
-## 7. How this plugs into Fleet Tracker later
+## 7. How this plugs into Fleet Tracker
 
 ```text
                   ┌─────────────┐
@@ -164,15 +164,38 @@ Redirect URIs already allowlisted: `http://localhost:3000/oauth-redirect`.
         │                │                │
         └────────────────┼────────────────┘
                          ▼
-              APIs check Bearer JWT
-              (iss, aud, exp, roles)
+              shipment-api checks Bearer
+              (today: user-id demo; next: JWT)
 ```
 
-Suggested role mapping (from the requirements canvas):
+Suggested role mapping:
 
 - **viewer** — tracking, read-only
-- **member** — map + day-to-day dispatch actions
-- **admin** — full dispatcher + configuration
+- **member** — driver / day-to-day actions (must still be **assigned** to the shipment)
+- **admin** — dispatcher: assign driver + vehicle
+
+### FL-1 bridge (`services/shipment-api`)
+
+The Spring API for shipment assignment uses the **same persona UUIDs** as Kickstart, but auth is temporarily:
+
+```http
+Authorization: Bearer <user-uuid>
+```
+
+not a FusionAuth JWT yet. That keeps curl demos simple while FL-1 authorization rules are proven.
+
+| Persona | User id (Bearer value) | FL-1 use |
+| --- | --- | --- |
+| Alex Admin | `00000000-0000-4000-a000-000000000001` | Assigns driver + vehicle |
+| Avery Chen | `00000000-0000-4000-a000-000000000002` | Assigned driver — can GET/update |
+| Jordan Hale | `00000000-0000-4000-a000-000000000003` | Same `member` role — **403** if not assigned |
+
+```bash
+./services/shipment-api/bin/run.sh
+./services/shipment-api/bin/demo-fl1.sh
+```
+
+**Important:** FusionAuth access tokens are JWTs. Sending a FusionAuth `access_token` to shipment-api today will **not** authenticate (the filter expects a raw UUID). Next step after this primer: validate JWTs (`iss`, `aud`, `exp`, signature via JWKS) and map `sub` → the same authorization checks.
 
 ## 8. Hands-on lab (30–45 minutes)
 
@@ -212,4 +235,4 @@ Do these in order. Stack: `cd services/support && docker compose up -d`.
 - [Authorization code grant](https://fusionauth.io/docs/lifecycle/authenticate-users/oauth/endpoints)
 - [Kickstart](https://fusionauth.io/docs/get-started/develop/kickstart)
 
-When this clicks, next digest topic is usually: **validating JWTs in an API** (signature, `iss`, `aud`, `exp`, then enforce `roles`).
+When this clicks, next digest topic is: **validate FusionAuth JWTs in `shipment-api`** (signature, `iss`, `aud`, `exp`, then keep the FL-1 assignment checks on `sub` / roles). See [`services/shipment-api/README.md`](../services/shipment-api/README.md).

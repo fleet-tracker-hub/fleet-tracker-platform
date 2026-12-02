@@ -1,0 +1,25 @@
+{
+  "shipmentId": "shp_01JDEMO000000000000000001",
+  "status": "exception",
+  "milestone": {
+    "id": "evt_01JDEMO_MILESTONE_FAILED",
+    "type": "DELIVERY_FAILED",
+    "occurredAt": "2026-12-02T18:47:00.000Z",
+    "actorUserId": "00000000-0000-4000-a000-000000000002",
+    "payload": {
+      "outcome": "FAILURE",
+      "failureReason": "CUSTOMER_NOT_AVAILABLE",
+      "failureReasonLabel": "Customer not available",
+      "retryEligible": true,
+      "notes": "No answer; door code failed"
+    }
+  },
+  "allowedFailureReasons": [
+    "CUSTOMER_NOT_AVAILABLE",
+    "WRONG_ADDRESS",
+    "REFUSED",
+    "DAMAGED",
+    "VEHICLE_BREAKDOWN",
+    "OTHER"
+  ]
+}

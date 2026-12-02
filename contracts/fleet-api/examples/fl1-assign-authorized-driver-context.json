@@ -1,0 +1,17 @@
+{
+  "description": "Two callers, same role (member). Only the assigned driver may POST delivery actions; Jordan gets 403 with fl1-assign-forbidden-same-role-403.json.",
+  "authorizedCaller": {
+    "authorization": "Bearer <avery.chen access_token>",
+    "userId": "00000000-0000-4000-a000-000000000002",
+    "roles": ["member"],
+    "expectedStatus": 200,
+    "exampleResponse": "fl1-assign-shipment-200.json"
+  },
+  "unauthorizedCallerSameRole": {
+    "authorization": "Bearer <jordan.hale access_token>",
+    "userId": "00000000-0000-4000-a000-000000000003",
+    "roles": ["member"],
+    "expectedStatus": 403,
+    "exampleResponse": "fl1-assign-forbidden-same-role-403.json"
+  }
+}

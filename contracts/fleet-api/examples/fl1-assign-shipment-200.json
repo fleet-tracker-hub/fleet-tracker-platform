@@ -1,0 +1,23 @@
+{
+  "shipmentId": "shp_01JDEMO000000000000000001",
+  "status": "assigned",
+  "assignment": {
+    "vehicleId": "veh_01JDEMO000000000000000001",
+    "driverUserId": "00000000-0000-4000-a000-000000000002",
+    "assignedAt": "2026-12-02T18:05:00.000Z",
+    "assignedByUserId": "00000000-0000-4000-a000-000000000001"
+  },
+  "queue": {
+    "driverUserId": "00000000-0000-4000-a000-000000000002",
+    "position": 1,
+    "items": [
+      {
+        "shipmentId": "shp_01JDEMO000000000000000001",
+        "sequence": 1,
+        "status": "assigned",
+        "customerName": "Harbor Coffee",
+        "stopLabel": "12 Atlantic Ave"
+      }
+    ]
+  }
+}

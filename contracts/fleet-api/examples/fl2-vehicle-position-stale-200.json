@@ -1,0 +1,17 @@
+{
+  "vehicleId": "veh_01JDEMO000000000000000001",
+  "shipmentId": "shp_01JDEMO000000000000000001",
+  "position": {
+    "lat": 42.3512,
+    "lng": -71.0610,
+    "headingDegrees": 180.0,
+    "speedMps": 0.0
+  },
+  "observedAt": "2026-12-02T17:55:00.000Z",
+  "feedTime": "2026-12-02T17:54:58.000Z",
+  "ingestedAt": "2026-12-02T17:55:00.200Z",
+  "source": "mbta-gtfsrt",
+  "stale": true,
+  "staleAfterSeconds": 90,
+  "staleReason": "OBSERVATION_OLDER_THAN_THRESHOLD"
+}

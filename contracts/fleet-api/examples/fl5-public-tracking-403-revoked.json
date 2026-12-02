@@ -1,0 +1,10 @@
+{
+  "type": "https://fleet-tracker.local/problems/tracking-token-revoked",
+  "title": "Tracking token revoked",
+  "status": 403,
+  "detail": "Tracking token trk_public_revoked_1a2b was revoked and can no longer access shipment details.",
+  "instance": "/v1/public/tracking/trk_public_revoked_1a2b",
+  "trackingToken": "trk_public_revoked_1a2b",
+  "reasonCode": "TOKEN_REVOKED",
+  "revokedAt": "2026-12-02T17:00:00.000Z"
+}

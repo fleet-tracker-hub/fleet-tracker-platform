@@ -1,0 +1,22 @@
+{
+  "driverUserId": "00000000-0000-4000-a000-000000000002",
+  "generatedAt": "2026-12-02T18:06:00.000Z",
+  "items": [
+    {
+      "shipmentId": "shp_01JDEMO000000000000000001",
+      "sequence": 1,
+      "status": "assigned",
+      "customerName": "Harbor Coffee",
+      "stopLabel": "12 Atlantic Ave",
+      "vehicleId": "veh_01JDEMO000000000000000001"
+    },
+    {
+      "shipmentId": "shp_01JDEMO000000000000000002",
+      "sequence": 2,
+      "status": "assigned",
+      "customerName": "North End Bikes",
+      "stopLabel": "88 Hanover St",
+      "vehicleId": "veh_01JDEMO000000000000000001"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "https://fleet-tracker.local/problems/tracking-token-invalid",
+  "title": "Tracking token invalid",
+  "status": 401,
+  "detail": "No tracking token was provided, or the token is malformed.",
+  "instance": "/v1/public/tracking/trk_missing",
+  "reasonCode": "TOKEN_MISSING_OR_MALFORMED"
+}

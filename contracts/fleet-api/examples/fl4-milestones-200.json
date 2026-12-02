@@ -1,0 +1,48 @@
+{
+  "shipmentId": "shp_01JDEMO000000000000000001",
+  "currentStatus": "delivered",
+  "milestones": [
+    {
+      "id": "evt_01JDEMO_MILESTONE_BOOKED",
+      "type": "BOOKED",
+      "occurredAt": "2026-12-02T15:00:00.000Z",
+      "actorUserId": null,
+      "payload": {}
+    },
+    {
+      "id": "evt_01JDEMO_MILESTONE_ASSIGNED",
+      "type": "ASSIGNED",
+      "occurredAt": "2026-12-02T18:05:00.000Z",
+      "actorUserId": "00000000-0000-4000-a000-000000000001",
+      "payload": {
+        "vehicleId": "veh_01JDEMO000000000000000001",
+        "driverUserId": "00000000-0000-4000-a000-000000000002"
+      }
+    },
+    {
+      "id": "evt_01JDEMO_MILESTONE_IN_TRANSIT",
+      "type": "IN_TRANSIT",
+      "occurredAt": "2026-12-02T18:12:00.000Z",
+      "actorUserId": "00000000-0000-4000-a000-000000000002",
+      "payload": {}
+    },
+    {
+      "id": "evt_01JDEMO_MILESTONE_ARRIVED",
+      "type": "ARRIVED",
+      "occurredAt": "2026-12-02T18:40:00.000Z",
+      "actorUserId": "00000000-0000-4000-a000-000000000002",
+      "payload": {}
+    },
+    {
+      "id": "evt_01JDEMO_MILESTONE_DELIVERED",
+      "type": "DELIVERED",
+      "occurredAt": "2026-12-02T18:47:00.000Z",
+      "actorUserId": "00000000-0000-4000-a000-000000000002",
+      "payload": {
+        "outcome": "SUCCESS",
+        "failureReason": null,
+        "podNote": "Left with barista"
+      }
+    }
+  ]
+}
