@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fleet Tracker Platform — Business Requirements</title>
+  <style>
+    :root {
+      --text: #1a1a1a;
+      --muted: #555;
+      --line: #d0d0d0;
+      --fill: #f5f5f5;
+      --accent: #1f6feb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 48px;
+      font: 12px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: #fff;
+    }
+    h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; }
+    h2 { font-size: 15px; font-weight: 600; margin: 28px 0 10px; }
+    h3 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+    p { margin: 0 0 10px; color: var(--muted); max-width: 720px; }
+    .meta { font-size: 11px; color: var(--muted); margin-bottom: 18px; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 16px; }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+    }
+    .callout {
+      border: 1px solid var(--line);
+      background: var(--fill);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0 20px;
+    }
+    .callout strong { display: block; margin-bottom: 4px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 8px; }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .stat .v { font-size: 20px; font-weight: 600; }
+    .stat .l { font-size: 11px; color: var(--muted); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin: 0 0 8px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--fill); font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 4px; }
+    .cards.two { grid-template-columns: repeat(2, 1fr); }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .card .label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .muted { color: var(--muted); }
+    svg.diagram { width: 100%; max-width: 860px; display: block; margin: 8px 0 4px; }
+    .footer {
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 10px;
+      color: var(--muted);
+    }
+    @page { margin: 14mm; size: letter; }
+    @media print {
+      body { padding: 0; }
+      .card, .callout, .stat, table { break-inside: avoid; }
+      h2 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Fleet Tracker Platform</h1>
+  <p>
+    Business requirements and target architecture for logistics tracking:
+    shipments and customers in Postgres, live vehicle positions in Redis or a
+    time-series store, delivery events in an append-only log, and three MFEs
+    (live map, shipment tracking, dispatcher). Public transit GPS feeds stand
+    in for realistic vehicle telemetry in local and early environments.
+  </p>
+  <div class="pills">
+    <span class="pill">Logistics</span>
+    <span class="pill">MFEs</span>
+    <span class="pill">FusionAuth</span>
+    <span class="pill">Local-first</span>
+  </div>
+  <div class="meta">Generated from the Cursor canvas · Dec 2, 2026</div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">3</div><div class="l">Primary stores</div></div>
+    <div class="stat"><div class="v">3</div><div class="l">Shell MFEs</div></div>
+    <div class="stat"><div class="v">6</div><div class="l">Shipment states</div></div>
+  </div>
+
+  <div class="callout">
+    <strong>Product outcome</strong>
+    Dispatchers assign and monitor work in near-real time; customers and ops
+    staff follow a shipment’s status and location; every material delivery
+    change is reconstructable from the event log.
+  </div>
+
+  <h2>Business requirements</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Requirement</th>
+        <th>Acceptance signal</th>
+        <th>Priority</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>BR-01</td>
+        <td>Maintain customers and shipments as durable business records</td>
+        <td>CRUD via Shipment API; FK integrity in Postgres</td>
+        <td>Must</td>
+      </tr>
+      <tr>
+        <td>BR-02</td>
+        <td>Show live vehicle positions on a map within seconds of a feed update</td>
+        <td>Map MFE reads latest position; lag target &lt; 5s in local stack</td>
+        <td>Must</td>
+      </tr>
+      <tr>
+        <td>BR-03</td>
+        <td>Record delivery lifecycle events immutably</td>
+        <td>Every state change appends an event; UI can replay timeline</td>
+        <td>Must</td>
+      </tr>
+      <tr>
+        <td>BR-04</td>
+        <td>Support dispatcher assign / reassign of vehicles to shipments</td>
+        <td>Dispatcher console updates assignment; event + map refresh</td>
+        <td>Must</td>
+      </tr>
+      <tr>
+        <td>BR-05</td>
+        <td>Customer-facing shipment tracking without edit rights</td>
+        <td>Tracking MFE shows status, ETA, and path; write APIs denied</td>
+        <td>Must</td>
+      </tr>
+      <tr>
+        <td>BR-06</td>
+        <td>Authenticate all operator UIs through FusionAuth</td>
+        <td>Admin / member / viewer roles map to MFE capabilities</td>
+        <td>Must</td>
+      </tr>
+      <tr>
+        <td>BR-07</td>
+        <td>Use free public transit GPS feeds as stand-in live telemetry</td>
+        <td>Ingest maps feed vehicles to demo fleet; no proprietary GPS required</td>
+        <td>Should</td>
+      </tr>
+      <tr>
+        <td>BR-08</td>
+        <td>Separate UI concerns into independently deployable MFEs</td>
+        <td>Map, tracking, and dispatcher load from shell without shared UI monolith</td>
+        <td>Should</td>
+      </tr>
+      <tr>
+        <td>BR-09</td>
+        <td>Distinguish hot position data from cold shipment data</td>
+        <td>Positions not stored as row-per-ping in Postgres</td>
+        <td>Must</td>
+      </tr>
+      <tr>
+        <td>BR-10</td>
+        <td>Surface delivery exceptions (delay, failed attempt, cancel)</td>
+        <td>Exception state + event reason visible in tracking and dispatcher</td>
+        <td>Should</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Capability → store mapping</h2>
+  <p>Keep write paths honest: each store owns one job so hot telemetry does not contaminate transactional shipment data.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="label">Durable</div>
+      <h3>Postgres</h3>
+      <p><strong>Owns</strong> Customers, shipments, stops, assignments, users/tenancy references.</p>
+      <p><strong>Does not own</strong> High-frequency GPS samples or UI session tokens.</p>
+    </div>
+    <div class="card">
+      <div class="label">Hot</div>
+      <h3>Redis / time-series</h3>
+      <p><strong>Owns</strong> Latest vehicle lat/lng, heading, speed, and short history for trails.</p>
+      <p><strong>Does not own</strong> Customer master data or authoritative shipment status.</p>
+    </div>
+    <div class="card">
+      <div class="label">Audit</div>
+      <h3>Event log</h3>
+      <p><strong>Owns</strong> Append-only delivery events: booked, assigned, departed, arrived, delivered, exception.</p>
+      <p><strong>Does not own</strong> Current map pin; that is projected from the position store.</p>
+    </div>
+  </div>
+
+  <h2>System architecture</h2>
+  <p>Transit feeds enter through ingest. Position service publishes hot locations. Shipment API owns Postgres records and emits lifecycle events. FusionAuth gates the three MFEs.</p>
+  <svg class="diagram" viewBox="0 0 820 420" role="img" aria-label="System architecture">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#888" />
+      </marker>
+    </defs>
+    <style>
+      .n { fill: #f5f5f5; stroke: #888; stroke-width: 1; }
+      .t { font: 500 11px -apple-system, BlinkMacSystemFont, sans-serif; fill: #1a1a1a; }
+      .e { stroke: #888; stroke-width: 1.2; fill: none; marker-end: url(#arrow); }
+    </style>
+    <!-- Rank 0 -->
+    <rect class="n" x="40" y="20" width="140" height="34" rx="6" />
+    <text class="t" x="110" y="41" text-anchor="middle">Transit GPS feeds</text>
+    <rect class="n" x="340" y="20" width="140" height="34" rx="6" />
+    <text class="t" x="410" y="41" text-anchor="middle">FusionAuth</text>
+    <!-- Rank 1 -->
+    <rect class="n" x="40" y="100" width="140" height="34" rx="6" />
+    <text class="t" x="110" y="121" text-anchor="middle">Feed ingest</text>
+    <!-- Rank 2 -->
+    <rect class="n" x="40" y="180" width="140" height="34" rx="6" />
+    <text class="t" x="110" y="201" text-anchor="middle">Position service</text>
+    <rect class="n" x="220" y="180" width="140" height="34" rx="6" />
+    <text class="t" x="290" y="201" text-anchor="middle">Shipment API</text>
+    <!-- Rank 3 stores -->
+    <rect class="n" x="40" y="260" width="140" height="34" rx="6" />
+    <text class="t" x="110" y="281" text-anchor="middle">Redis / time-series</text>
+    <rect class="n" x="220" y="260" width="140" height="34" rx="6" />
+    <text class="t" x="290" y="281" text-anchor="middle">Postgres</text>
+    <rect class="n" x="400" y="260" width="140" height="34" rx="6" />
+    <text class="t" x="470" y="281" text-anchor="middle">Delivery event log</text>
+    <!-- Rank 4 MFEs -->
+    <rect class="n" x="220" y="340" width="140" height="34" rx="6" />
+    <text class="t" x="290" y="361" text-anchor="middle">Live map MFE</text>
+    <rect class="n" x="400" y="340" width="140" height="34" rx="6" />
+    <text class="t" x="470" y="361" text-anchor="middle">Tracking MFE</text>
+    <rect class="n" x="580" y="340" width="140" height="34" rx="6" />
+    <text class="t" x="650" y="361" text-anchor="middle">Dispatcher MFE</text>
+    <!-- Edges -->
+    <path class="e" d="M110 54 V100" />
+    <path class="e" d="M110 134 V180" />
+    <path class="e" d="M110 214 V260" />
+    <path class="e" d="M180 197 H220" />
+    <path class="e" d="M290 214 V260" />
+    <path class="e" d="M290 214 C290 240 470 240 470 260" />
+    <path class="e" d="M180 197 C200 230 430 230 430 260" />
+    <path class="e" d="M410 54 V310 C410 330 290 330 290 340" />
+    <path class="e" d="M410 54 V310 C410 330 470 330 470 340" />
+    <path class="e" d="M410 54 V310 C410 330 650 330 650 340" />
+    <path class="e" d="M110 294 C110 320 290 320 290 340" />
+    <path class="e" d="M290 294 C290 320 470 320 470 340" />
+    <path class="e" d="M470 294 C470 320 650 320 650 340" />
+    <path class="e" d="M360 357 H400" />
+  </svg>
+
+  <h2>Shipment lifecycle</h2>
+  <p>Happy path left to right. Dashed accent edges are exception exits that still append to the event log.</p>
+  <svg class="diagram" viewBox="0 0 820 140" role="img" aria-label="Shipment lifecycle">
+    <style>
+      .n { fill: #f5f5f5; stroke: #888; stroke-width: 1; }
+      .nx { fill: #f0f4ff; stroke: #1f6feb; stroke-width: 1.2; }
+      .t { font: 500 11px -apple-system, BlinkMacSystemFont, sans-serif; fill: #1a1a1a; }
+      .e { stroke: #888; stroke-width: 1.2; fill: none; }
+      .ex { stroke: #1f6feb; stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+    </style>
+    <rect class="n" x="20" y="24" width="100" height="34" rx="6" />
+    <text class="t" x="70" y="45" text-anchor="middle">Booked</text>
+    <rect class="n" x="160" y="24" width="100" height="34" rx="6" />
+    <text class="t" x="210" y="45" text-anchor="middle">Assigned</text>
+    <rect class="n" x="300" y="24" width="100" height="34" rx="6" />
+    <text class="t" x="350" y="45" text-anchor="middle">In transit</text>
+    <rect class="n" x="440" y="24" width="100" height="34" rx="6" />
+    <text class="t" x="490" y="45" text-anchor="middle">Arrived</text>
+    <rect class="n" x="580" y="24" width="100" height="34" rx="6" />
+    <text class="t" x="630" y="45" text-anchor="middle">Delivered</text>
+    <rect class="nx" x="300" y="90" width="100" height="34" rx="6" />
+    <text class="t" x="350" y="111" text-anchor="middle">Exception</text>
+    <path class="e" d="M120 41 H160" />
+    <path class="e" d="M260 41 H300" />
+    <path class="e" d="M400 41 H440" />
+    <path class="e" d="M540 41 H580" />
+    <path class="ex" d="M70 58 V107 H300" />
+    <path class="ex" d="M210 58 V107" />
+    <path class="ex" d="M350 58 V90" />
+    <path class="ex" d="M490 58 V107 H400" />
+  </svg>
+
+  <h2>Micro-frontends</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>MFE</th>
+        <th>Primary user</th>
+        <th>Reads</th>
+        <th>Writes</th>
+        <th>Auth role</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Live map</td>
+        <td>Dispatcher / ops</td>
+        <td>Latest positions, active assignment pins</td>
+        <td>None (display)</td>
+        <td>member / admin</td>
+      </tr>
+      <tr>
+        <td>Shipment tracking</td>
+        <td>Customer / CS</td>
+        <td>Shipment, ETA, event timeline, coarse location</td>
+        <td>None</td>
+        <td>viewer / member</td>
+      </tr>
+      <tr>
+        <td>Dispatcher console</td>
+        <td>Dispatcher</td>
+        <td>Open shipments, vehicles, exceptions</td>
+        <td>Assign, reassign, mark exception / delivered</td>
+        <td>admin / member</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Delivery approach</h2>
+  <div class="cards two">
+    <div class="card">
+      <h3>Phase 1 — Local spine</h3>
+      <p>FusionAuth (already in <code>services/support</code>), Postgres schema for customers/shipments, Redis for latest position, file or Postgres-backed event log, one feed ingest worker.</p>
+    </div>
+    <div class="card">
+      <h3>Phase 2 — Operator shell</h3>
+      <p>Host shell loads map + dispatcher MFEs. Wire password/OIDC login from FusionAuth. Seed demo shipments bound to transit vehicle IDs.</p>
+    </div>
+    <div class="card">
+      <h3>Phase 3 — Tracking surface</h3>
+      <p>Customer tracking MFE with read-only APIs, event timeline, and privacy-safe location (stop-level until out for delivery).</p>
+    </div>
+    <div class="card">
+      <h3>Phase 4 — Hardening</h3>
+      <p>Optional time-series DB if Redis history is insufficient, retention policies, multi-tenant isolation, real fleet device adapters replacing transit feeds.</p>
+    </div>
+  </div>
+
+  <h2>Open decisions</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Decision</th>
+        <th>Options</th>
+        <th>Bias for local build</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Hot position store</td>
+        <td>Redis Geo vs Redis Hash + ZSET vs TimescaleDB</td>
+        <td>Redis first; add TSDB when trail analytics matter</td>
+      </tr>
+      <tr>
+        <td>Event log substrate</td>
+        <td>Postgres outbox table vs Kafka / Redpanda</td>
+        <td>Postgres outbox until multi-consumer scale needs a broker</td>
+      </tr>
+      <tr>
+        <td>MFE composition</td>
+        <td>Module Federation vs native federation / import maps</td>
+        <td>Match whatever shell the platform standardizes on</td>
+      </tr>
+      <tr>
+        <td>Transit feed source</td>
+        <td>GTFS-Realtime agency endpoints</td>
+        <td>Pick one public agency feed with vehicle positions</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    Derived from the stated fleet-tracking goals for this repo. No production SLAs or agency contracts assumed yet.
+  </div>
+</body>
+</html>

@@ -44,7 +44,7 @@ services:
       - "9011:9011"
     volumes:
       - fusionauth_config:/usr/local/fusionauth/config
-      - ./kickstart:/usr/local/fusionauth/kickstart:ro
+      - ./fusionauth/kickstart:/usr/local/fusionauth/kickstart:ro
 
 volumes:
   db_data:
