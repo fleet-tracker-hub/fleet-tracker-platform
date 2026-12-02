@@ -1,0 +1,211 @@
+{
+  "variables": {
+    "apiKey": "bravo-local-dev-api-key",
+    "applicationId": "8f3c1a20-6b4e-4d11-9c7a-2e5b0f1d6a90",
+    "clientSecret": "bravo-local-client-secret",
+    "adminUserId": "00000000-0000-4000-a000-000000000001",
+    "averyUserId": "00000000-0000-4000-a000-000000000002",
+    "jordanUserId": "00000000-0000-4000-a000-000000000003",
+    "samUserId": "00000000-0000-4000-a000-000000000004",
+    "morganUserId": "00000000-0000-4000-a000-000000000005"
+  },
+  "apiKeys": [
+    {
+      "key": "#{apiKey}",
+      "description": "Local Fleet Tracker support key. Unrestricted. Do not use outside this machine."
+    }
+  ],
+  "requests": [
+    {
+      "method": "PATCH",
+      "url": "/api/tenant/#{FUSIONAUTH_TENANT_ID}",
+      "contentType": "application/merge-patch+json",
+      "body": {
+        "tenant": {
+          "issuer": "http://localhost:9011"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/application/#{applicationId}",
+      "body": {
+        "application": {
+          "name": "Bravo",
+          "oauthConfiguration": {
+            "authorizedRedirectURLs": [
+              "http://localhost:3000/oauth-redirect",
+              "http://localhost:9011/oauth2/callback"
+            ],
+            "authorizedOriginURLs": [
+              "http://localhost:3000"
+            ],
+            "clientSecret": "#{clientSecret}",
+            "debug": true,
+            "enabledGrants": [
+              "authorization_code",
+              "refresh_token",
+              "password"
+            ],
+            "generateRefreshTokens": true,
+            "logoutURL": "http://localhost:3000",
+            "proofKeyForCodeExchangePolicy": "NotRequired",
+            "requireClientAuthentication": true,
+            "requireRegistration": true
+          },
+          "jwtConfiguration": {
+            "enabled": true,
+            "accessTokenKeyId": "#{FUSIONAUTH_DEFAULT_SIGNING_KEY_ID}",
+            "idTokenKeyId": "#{FUSIONAUTH_DEFAULT_SIGNING_KEY_ID}",
+            "refreshTokenTimeToLiveInMinutes": 43200,
+            "timeToLiveInSeconds": 3600
+          },
+          "roles": [
+            {
+              "name": "admin",
+              "description": "Manage Bravo",
+              "isDefault": false,
+              "isSuperRole": true
+            },
+            {
+              "name": "member",
+              "description": "Standard Bravo user",
+              "isDefault": true,
+              "isSuperRole": false
+            },
+            {
+              "name": "viewer",
+              "description": "Read-only Bravo user",
+              "isDefault": false,
+              "isSuperRole": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{adminUserId}",
+      "body": {
+        "user": {
+          "email": "admin@bravo.local",
+          "password": "Bravo-Admin-1!",
+          "firstName": "Alex",
+          "lastName": "Admin",
+          "active": true,
+          "verified": true
+        },
+        "registration": {
+          "applicationId": "#{FUSIONAUTH_APPLICATION_ID}",
+          "roles": ["admin"],
+          "verified": true
+        },
+        "skipVerification": true
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{adminUserId}",
+      "body": {
+        "registration": {
+          "applicationId": "#{applicationId}",
+          "roles": ["admin"],
+          "verified": true
+        },
+        "skipVerification": true
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{averyUserId}",
+      "body": {
+        "user": {
+          "email": "avery.chen@bravo.local",
+          "password": "Bravo-Avery-1!",
+          "firstName": "Avery",
+          "lastName": "Chen",
+          "active": true,
+          "verified": true,
+          "data": {
+            "persona": "Product owner who administers Bravo"
+          }
+        },
+        "registration": {
+          "applicationId": "#{applicationId}",
+          "roles": ["admin"],
+          "verified": true
+        },
+        "skipVerification": true
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{jordanUserId}",
+      "body": {
+        "user": {
+          "email": "jordan.hale@bravo.local",
+          "password": "Bravo-Jordan-1!",
+          "firstName": "Jordan",
+          "lastName": "Hale",
+          "active": true,
+          "verified": true,
+          "data": {
+            "persona": "Everyday member"
+          }
+        },
+        "registration": {
+          "applicationId": "#{applicationId}",
+          "roles": ["member"],
+          "verified": true
+        },
+        "skipVerification": true
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{samUserId}",
+      "body": {
+        "user": {
+          "email": "sam.okonkwo@bravo.local",
+          "password": "Bravo-Sam-1!",
+          "firstName": "Sam",
+          "lastName": "Okonkwo",
+          "active": true,
+          "verified": true,
+          "data": {
+            "persona": "Read-only stakeholder"
+          }
+        },
+        "registration": {
+          "applicationId": "#{applicationId}",
+          "roles": ["viewer"],
+          "verified": true
+        },
+        "skipVerification": true
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{morganUserId}",
+      "body": {
+        "user": {
+          "email": "morgan.ellis@bravo.local",
+          "password": "Bravo-Morgan-1!",
+          "firstName": "Morgan",
+          "lastName": "Ellis",
+          "active": true,
+          "verified": true,
+          "data": {
+            "persona": "Support lead with member and viewer access"
+          }
+        },
+        "registration": {
+          "applicationId": "#{applicationId}",
+          "roles": ["member", "viewer"],
+          "verified": true
+        },
+        "skipVerification": true
+      }
+    }
+  ]
+}
