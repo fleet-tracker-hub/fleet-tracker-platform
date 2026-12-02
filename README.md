@@ -8,21 +8,25 @@ Learning FusionAuth and OAuth first? Read [`docs/fusionauth-oauth-primer.md`](do
 
 ## Start
 
-From `services/support`:
+From the repo root (or anywhere):
 
 ```bash
-docker compose up -d
+./services/support/bin/up.sh      # start + wait until /api/status is 200
+./services/support/bin/down.sh    # stop; keep volumes / seeded users
+./services/support/bin/reset.sh   # delete volumes, reseed, start again
 ```
 
-FusionAuth is ready when this returns `200`:
+| Script | Volumes | Kickstart / users |
+| --- | --- | --- |
+| `up.sh` | Creates if missing; leaves existing data alone | Runs only on a brand-new empty DB |
+| `down.sh` | Kept (`db_data`, `fusionauth_config`) | Seeded personas stay |
+| `reset.sh` | Removed via `docker compose down -v`, then stack comes back up | Kickstart runs again and recreates Bravo + personas |
 
-```bash
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:9011/api/status
-```
+`reset.sh` asks for confirmation unless you pass `-y`. Use it when you change `kickstart.json` or want a clean auth DB.
 
 Admin UI: http://localhost:9011/admin
 
-Stop the stack with `docker compose down` from the same directory. Kickstart runs only against an empty database. To reseed users, run `docker compose down -v` and then `docker compose up -d`.
+You can still use `docker compose` directly from `services/support` if you prefer.
 
 ## Application
 
