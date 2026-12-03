@@ -3,3 +3,6 @@
 *.class
 .idea/
 *.iml
+
+# Sibling repos cloned by bin/update-source.sh
+/source/

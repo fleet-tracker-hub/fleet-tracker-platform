@@ -10,6 +10,17 @@ API style + agreed FL-1…FL-5 mock responses (Brian web / William API): [`docs/
 
 FL-1 Spring API (Java 25): [`services/shipment-api/`](services/shipment-api/) — `./bin/run.sh` then `./bin/demo-fl1.sh`.
 
+## Sibling sources
+
+Other hub repos clone under `source/<name>` (gitignored). Registry: `bin/sources.conf`.
+
+```bash
+./bin/update-source.sh          # clone/update all registered sources
+./bin/update-source.sh web      # only https://github.com/fleet-tracker-hub/fleet-tracker-web → source/web
+```
+
+Add more lines to `bin/sources.conf` as `name|git-url|branch` when new repos appear.
+
 ## Start
 
 From the repo root (or anywhere):
