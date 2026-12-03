@@ -2,11 +2,11 @@
   "type": "https://fleet-tracker.local/problems/assignment-not-permitted",
   "title": "Assignment not permitted",
   "status": 403,
-  "detail": "Caller is authenticated as a driver but is not assigned to shipment shp_01JDEMO000000000000000001 and cannot mutate it.",
-  "instance": "/v1/shipments/shp_01JDEMO000000000000000001/assignment",
-  "shipmentId": "shp_01JDEMO000000000000000001",
+  "detail": "Caller is authenticated as a driver but is not assigned to shipment PL-1042 and cannot mutate it.",
+  "instance": "/v1/shipments/PL-1042",
+  "shipmentId": "PL-1042",
   "callerUserId": "00000000-0000-4000-a000-000000000003",
-  "callerRoles": ["member"],
-  "assignedDriverUserId": "00000000-0000-4000-a000-000000000002",
+  "callerRoles": ["driver"],
+  "assignedDriverId": "00000000-0000-4000-a000-000000000002",
   "reasonCode": "NOT_ASSIGNED_DRIVER"
 }

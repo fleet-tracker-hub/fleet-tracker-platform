@@ -50,7 +50,7 @@ OAuth is a protocol for *delegated access*: an app gets limited permission to ac
 | **API key** | Machine credential for FusionAuth’s *management* APIs (`/api/...`). Not an OAuth user token. |
 | **Kickstart** | First-boot script that creates the above so you skip the admin wizard. |
 
-Roles on Bravo today: `admin`, `member`, `viewer`. They show up inside the JWT as `roles`.
+Roles on Bravo today: `manager`, `driver`, `viewer`. They show up inside the JWT as `roles`.
 
 ## 4. Tokens: access vs refresh vs id
 
@@ -106,7 +106,7 @@ curl -sS -X POST http://localhost:9011/oauth2/token \
   -d "scope=offline_access" | jq .
 ```
 
-Compare Jordan (`member`) vs Sam (`viewer`) by decoding `roles` in the JWT.
+Compare Jordan (`driver`) vs Sam (`viewer`) by decoding `roles` in the JWT.
 
 ### B. Refresh token grant
 
@@ -156,7 +156,7 @@ Redirect URIs already allowlisted: `http://localhost:3000/oauth-redirect`.
                   │ FusionAuth  │
                   │  users/roles│
                   └──────┬──────┘
-                         │ JWT (roles: admin|member|viewer)
+                         │ JWT (roles: manager|driver|viewer)
         ┌────────────────┼────────────────┐
         ▼                ▼                ▼
    Map MFE         Tracking MFE     Dispatcher MFE
@@ -164,15 +164,15 @@ Redirect URIs already allowlisted: `http://localhost:3000/oauth-redirect`.
         │                │                │
         └────────────────┼────────────────┘
                          ▼
-              shipment-api checks Bearer
+              fleet-tracker-api checks Bearer
               (today: user-id demo; next: JWT)
 ```
 
-Suggested role mapping:
+Role mapping (one Bravo staff client; public-host is not employee login):
 
-- **viewer** — tracking, read-only
-- **member** — driver / day-to-day actions (must still be **assigned** to the shipment)
-- **admin** — dispatcher: assign driver + vehicle
+- **viewer** — read-only staff
+- **driver** — own queue / mutate if assigned to the shipment
+- **manager** — Dispatch: assign driver + vehicle
 
 ### FL-1 bridge (`fleet-tracker-api` → `source/backend`)
 
@@ -188,9 +188,9 @@ not a FusionAuth JWT yet. That keeps curl demos simple while FL-1 authorization 
 
 | Persona | User id (Bearer value) | FL-1 use |
 | --- | --- | --- |
-| Alex Admin | `00000000-0000-4000-a000-000000000001` | Assigns driver + vehicle |
-| Avery Chen | `00000000-0000-4000-a000-000000000002` | Assigned driver — can GET/update |
-| Jordan Hale | `00000000-0000-4000-a000-000000000003` | Same `member` role — **403** if not assigned |
+| Alex Manager | `00000000-0000-4000-a000-000000000001` | `manager` — assigns driver + vehicle |
+| Avery Chen | `00000000-0000-4000-a000-000000000002` | `driver` — assigned — can GET/update |
+| Jordan Hale | `00000000-0000-4000-a000-000000000003` | Same `driver` role — **403** if not assigned |
 
 ```bash
 ./bin/update-source.sh backend

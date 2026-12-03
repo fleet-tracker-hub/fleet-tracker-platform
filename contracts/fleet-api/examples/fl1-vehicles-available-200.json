@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "veh_van_18",
+      "name": "Van 18",
+      "kind": "van",
+      "available": true
+    },
+    {
+      "id": "veh_sprinter_4",
+      "name": "Sprinter 4",
+      "kind": "sprinter",
+      "available": true
+    }
+  ]
+}

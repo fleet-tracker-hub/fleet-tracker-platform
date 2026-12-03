@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "id": "00000000-0000-4000-a000-000000000002",
+      "name": "Avery Chen",
+      "available": true
+    },
+    {
+      "id": "00000000-0000-4000-a000-000000000003",
+      "name": "Jordan Hale",
+      "available": true
+    }
+  ]
+}

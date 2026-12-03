@@ -1,5 +1,5 @@
 {
-  "shipmentId": "shp_01JDEMO000000000000000001",
+  "shipmentId": "PL-1042",
   "status": "exception",
   "milestone": {
     "id": "evt_01JDEMO_MILESTONE_FAILED",

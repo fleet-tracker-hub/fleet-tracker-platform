@@ -1,7 +1,7 @@
 {
   "trackingToken": "trk_public_allow_9f3c",
-  "shipmentId": "shp_01JDEMO000000000000000001",
-  "status": "in_transit",
+  "shipmentId": "PL-1042",
+  "status": "en_route",
   "customerDisplayName": "Harbor Coffee",
   "stopLabel": "12 Atlantic Ave",
   "eta": {
@@ -30,7 +30,7 @@
       "milestonesPublic"
     ],
     "deniedFields": [
-      "driverUserId",
+      "driverId",
       "driverPhone",
       "vehicleId",
       "internalNotes",

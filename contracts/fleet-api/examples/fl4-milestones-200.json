@@ -1,5 +1,5 @@
 {
-  "shipmentId": "shp_01JDEMO000000000000000001",
+  "shipmentId": "PL-1042",
   "currentStatus": "delivered",
   "milestones": [
     {
@@ -15,8 +15,8 @@
       "occurredAt": "2026-12-02T18:05:00.000Z",
       "actorUserId": "00000000-0000-4000-a000-000000000001",
       "payload": {
-        "vehicleId": "veh_01JDEMO000000000000000001",
-        "driverUserId": "00000000-0000-4000-a000-000000000002"
+        "vehicleId": "veh_van_18",
+        "driverId": "00000000-0000-4000-a000-000000000002"
       }
     },
     {

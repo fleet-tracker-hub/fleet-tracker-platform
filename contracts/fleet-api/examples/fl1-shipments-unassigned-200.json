@@ -1,0 +1,45 @@
+{
+  "items": [
+    {
+      "id": "PL-1042",
+      "pickupAddress": {
+        "line1": "931 Monroe Dr NE",
+        "city": "Atlanta",
+        "state": "GA",
+        "postalCode": "30308"
+      },
+      "pickupArea": "Midtown",
+      "dropoffAddress": {
+        "line1": "660 Irwin St NE",
+        "city": "Atlanta",
+        "state": "GA",
+        "postalCode": "30312"
+      },
+      "dropoffArea": "Old Fourth Ward",
+      "windowStart": "09:00",
+      "windowEnd": "11:00",
+      "notes": "Buzz suite 4B",
+      "status": "unassigned"
+    },
+    {
+      "id": "PL-1043",
+      "pickupAddress": {
+        "line1": "1038 N Highland Ave NE",
+        "city": "Atlanta",
+        "state": "GA",
+        "postalCode": "30306"
+      },
+      "pickupArea": "Virginia-Highland",
+      "dropoffAddress": {
+        "line1": "299 N Highland Ave NE",
+        "city": "Atlanta",
+        "state": "GA",
+        "postalCode": "30307"
+      },
+      "dropoffArea": "Inman Park",
+      "windowStart": "11:30",
+      "windowEnd": "13:00",
+      "status": "unassigned"
+    }
+  ]
+}

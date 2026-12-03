@@ -35,10 +35,12 @@
           "oauthConfiguration": {
             "authorizedRedirectURLs": [
               "http://localhost:3000/oauth-redirect",
+              "http://localhost:5100/oauth-redirect",
               "http://localhost:9011/oauth2/callback"
             ],
             "authorizedOriginURLs": [
-              "http://localhost:3000"
+              "http://localhost:3000",
+              "http://localhost:5100"
             ],
             "clientSecret": "#{clientSecret}",
             "debug": true,
@@ -48,7 +50,7 @@
               "password"
             ],
             "generateRefreshTokens": true,
-            "logoutURL": "http://localhost:3000",
+            "logoutURL": "http://localhost:5100",
             "proofKeyForCodeExchangePolicy": "NotRequired",
             "requireClientAuthentication": true,
             "requireRegistration": true
@@ -62,20 +64,20 @@
           },
           "roles": [
             {
-              "name": "admin",
-              "description": "Manage Bravo",
+              "name": "manager",
+              "description": "Staff Dispatch — assign shipments to drivers",
               "isDefault": false,
               "isSuperRole": true
             },
             {
-              "name": "member",
-              "description": "Standard Bravo user",
+              "name": "driver",
+              "description": "See and update own assigned shipments",
               "isDefault": true,
               "isSuperRole": false
             },
             {
               "name": "viewer",
-              "description": "Read-only Bravo user",
+              "description": "Read-only staff access",
               "isDefault": false,
               "isSuperRole": false
             }
@@ -91,9 +93,12 @@
           "email": "admin@bravo.local",
           "password": "Bravo-Admin-1!",
           "firstName": "Alex",
-          "lastName": "Admin",
+          "lastName": "Manager",
           "active": true,
-          "verified": true
+          "verified": true,
+          "data": {
+            "persona": "Dispatch manager who assigns drivers and vehicles"
+          }
         },
         "registration": {
           "applicationId": "#{FUSIONAUTH_APPLICATION_ID}",
@@ -109,7 +114,7 @@
       "body": {
         "registration": {
           "applicationId": "#{applicationId}",
-          "roles": ["admin"],
+          "roles": ["manager"],
           "verified": true
         },
         "skipVerification": true
@@ -127,12 +132,12 @@
           "active": true,
           "verified": true,
           "data": {
-            "persona": "Product owner who administers Bravo"
+            "persona": "Assigned Peach Line driver (can act on own shipments)"
           }
         },
         "registration": {
           "applicationId": "#{applicationId}",
-          "roles": ["admin"],
+          "roles": ["driver"],
           "verified": true
         },
         "skipVerification": true
@@ -150,12 +155,12 @@
           "active": true,
           "verified": true,
           "data": {
-            "persona": "Everyday member"
+            "persona": "Same driver role — 403 when not assigned"
           }
         },
         "registration": {
           "applicationId": "#{applicationId}",
-          "roles": ["member"],
+          "roles": ["driver"],
           "verified": true
         },
         "skipVerification": true
@@ -196,12 +201,12 @@
           "active": true,
           "verified": true,
           "data": {
-            "persona": "Support lead with member and viewer access"
+            "persona": "Ops lead with manager and viewer access"
           }
         },
         "registration": {
           "applicationId": "#{applicationId}",
-          "roles": ["member", "viewer"],
+          "roles": ["manager", "viewer"],
           "verified": true
         },
         "skipVerification": true

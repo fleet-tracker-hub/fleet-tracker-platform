@@ -6,9 +6,11 @@ These credentials are for this machine only.
 
 Learning FusionAuth and OAuth first? Read [`docs/fusionauth-oauth-primer.md`](docs/fusionauth-oauth-primer.md).
 
-API style + agreed FL-1…FL-5 mock responses (Brian web / William API): [`docs/api-style-decision.md`](docs/api-style-decision.md) and [`contracts/fleet-api/`](contracts/fleet-api/).
+API style + agreed FL-1…FL-5 mock responses (Brian web / William API): [`docs/api-style-decision.md`](docs/api-style-decision.md) and [`contracts/fleet-api/`](contracts/fleet-api/). **`contracts/fleet-api` is canonical for staff-host Dispatch** (Peach Line shapes).
 
 Backend API lives in its own repo: [`fleet-tracker-hub/fleet-tracker-api`](https://github.com/fleet-tracker-hub/fleet-tracker-api) (Java 25, Spring Boot 4.2). Clone it with `./bin/update-source.sh backend` → `source/backend`.
+
+Playwright E2E lives in this platform repo under [`e2e/`](e2e/) (not in web). Run with `./bin/e2e.sh`.
 
 ## Sibling sources
 
@@ -60,11 +62,13 @@ Password, authorization code, and refresh token grants are enabled. PKCE is not 
 
 | Persona | Email | Password | Roles |
 | --- | --- | --- | --- |
-| Alex Admin | `admin@bravo.local` | `Bravo-Admin-1!` | admin, and FusionAuth admin |
-| Avery Chen | `avery.chen@bravo.local` | `Bravo-Avery-1!` | admin |
-| Jordan Hale | `jordan.hale@bravo.local` | `Bravo-Jordan-1!` | member |
+| Alex Manager | `admin@bravo.local` | `Bravo-Admin-1!` | manager (also FusionAuth admin) |
+| Avery Chen | `avery.chen@bravo.local` | `Bravo-Avery-1!` | driver |
+| Jordan Hale | `jordan.hale@bravo.local` | `Bravo-Jordan-1!` | driver |
 | Sam Okonkwo | `sam.okonkwo@bravo.local` | `Bravo-Sam-1!` | viewer |
-| Morgan Ellis | `morgan.ellis@bravo.local` | `Bravo-Morgan-1!` | member, viewer |
+| Morgan Ellis | `morgan.ellis@bravo.local` | `Bravo-Morgan-1!` | manager, viewer |
+
+After changing Kickstart roles, run `./services/support/bin/reset.sh -y` so FusionAuth reseeds.
 
 ## Login
 

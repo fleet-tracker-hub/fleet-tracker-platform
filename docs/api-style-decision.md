@@ -21,3 +21,5 @@ https://api.fleet-tracker.local/v1
 ```
 
 Example fixtures live in [`contracts/fleet-api/examples/`](../contracts/fleet-api/examples/). Brian’s web app should treat these JSON bodies as canonical until OpenAPI is generated from the same shapes.
+
+**staff-host** (Dispatch / Map) consumes the FL-1…FL-4 staff contract (Peach Line shapes, `manager` / `driver` roles, one Bravo OAuth client). **public-host** (ordering / tracking) uses FL-5 later and is not an employee login client.

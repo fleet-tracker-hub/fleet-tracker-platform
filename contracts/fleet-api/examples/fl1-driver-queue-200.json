@@ -1,22 +1,26 @@
 {
-  "driverUserId": "00000000-0000-4000-a000-000000000002",
+  "driverId": "00000000-0000-4000-a000-000000000002",
   "generatedAt": "2026-12-02T18:06:00.000Z",
   "items": [
     {
-      "shipmentId": "shp_01JDEMO000000000000000001",
+      "id": "PL-1042",
       "sequence": 1,
       "status": "assigned",
-      "customerName": "Harbor Coffee",
-      "stopLabel": "12 Atlantic Ave",
-      "vehicleId": "veh_01JDEMO000000000000000001"
+      "pickupArea": "Midtown",
+      "dropoffArea": "Old Fourth Ward",
+      "windowStart": "09:00",
+      "windowEnd": "11:00",
+      "assignedVehicleId": "veh_van_18"
     },
     {
-      "shipmentId": "shp_01JDEMO000000000000000002",
+      "id": "PL-1043",
       "sequence": 2,
       "status": "assigned",
-      "customerName": "North End Bikes",
-      "stopLabel": "88 Hanover St",
-      "vehicleId": "veh_01JDEMO000000000000000001"
+      "pickupArea": "Virginia-Highland",
+      "dropoffArea": "Inman Park",
+      "windowStart": "11:30",
+      "windowEnd": "13:00",
+      "assignedVehicleId": "veh_van_18"
     }
   ]
 }

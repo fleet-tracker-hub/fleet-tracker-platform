@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "id": "PL-1042",
+      "pickupAddress": {
+        "line1": "931 Monroe Dr NE",
+        "city": "Atlanta",
+        "state": "GA",
+        "postalCode": "30308"
+      },
+      "pickupArea": "Midtown",
+      "dropoffAddress": {
+        "line1": "660 Irwin St NE",
+        "city": "Atlanta",
+        "state": "GA",
+        "postalCode": "30312"
+      },
+      "dropoffArea": "Old Fourth Ward",
+      "windowStart": "09:00",
+      "windowEnd": "11:00",
+      "notes": "Customer prefers rear alley",
+      "status": "assigned",
+      "assignedDriverId": "00000000-0000-4000-a000-000000000002",
+      "assignedVehicleId": "veh_van_18"
+    }
+  ]
+}
