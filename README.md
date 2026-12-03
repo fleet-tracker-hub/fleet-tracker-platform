@@ -8,15 +8,16 @@ Learning FusionAuth and OAuth first? Read [`docs/fusionauth-oauth-primer.md`](do
 
 API style + agreed FL-1…FL-5 mock responses (Brian web / William API): [`docs/api-style-decision.md`](docs/api-style-decision.md) and [`contracts/fleet-api/`](contracts/fleet-api/).
 
-FL-1 Spring API (Java 25): [`services/shipment-api/`](services/shipment-api/) — `./bin/run.sh` then `./bin/demo-fl1.sh`.
+Backend API lives in its own repo: [`fleet-tracker-hub/fleet-tracker-api`](https://github.com/fleet-tracker-hub/fleet-tracker-api) (Java 25, Spring Boot 4.2). Clone it with `./bin/update-source.sh backend` → `source/backend`.
 
 ## Sibling sources
 
 Other hub repos clone under `source/<name>` (gitignored). Registry: `bin/sources.conf`.
 
 ```bash
-./bin/update-source.sh          # clone/update all registered sources
-./bin/update-source.sh web      # only https://github.com/fleet-tracker-hub/fleet-tracker-web → source/web
+./bin/update-source.sh              # clone/update all registered sources
+./bin/update-source.sh web          # → source/web
+./bin/update-source.sh backend      # → source/backend (fleet-tracker-api)
 ```
 
 Add more lines to `bin/sources.conf` as `name|git-url|branch` when new repos appear.
