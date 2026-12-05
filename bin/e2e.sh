@@ -28,26 +28,9 @@ fi
 
 echo "== ensuring API on ${API_BASE_URL} =="
 if ! curl -sf "${API_BASE_URL}/v1/health" >/dev/null; then
-  echo "Starting fleet-tracker-backend..."
-  (
-    cd "$API_DIR"
-    ./bin/run.sh
-  ) >/tmp/fleet-tracker-backend-e2e.log 2>&1 &
-  API_PID=$!
-  cleanup() {
-    if [[ -n "${API_PID:-}" ]] && kill -0 "$API_PID" 2>/dev/null; then
-      kill "$API_PID" 2>/dev/null || true
-    fi
-  }
-  trap cleanup EXIT
-  for _ in $(seq 1 60); do
-    if curl -sf "${API_BASE_URL}/v1/health" >/dev/null; then
-      break
-    fi
-    sleep 1
-  done
-  curl -sf "${API_BASE_URL}/v1/health" >/dev/null || {
-    echo "Backend failed to start. See /tmp/fleet-tracker-backend-e2e.log" >&2
+  echo "Starting be-api (fleet-tracker / profile backend)..."
+  "${ROOT}/bin/up.sh" --only backend || {
+    echo "be-api failed to start." >&2
     exit 1
   }
 fi
