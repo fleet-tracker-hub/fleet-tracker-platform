@@ -2,6 +2,7 @@
   "variables": {
     "apiKey": "bravo-local-dev-api-key",
     "applicationId": "8f3c1a20-6b4e-4d11-9c7a-2e5b0f1d6a90",
+    "bravoThemeId": "b1d6c3a2-5e47-4f0a-8a3b-7c2d9e1f4a60",
     "clientSecret": "bravo-local-client-secret",
     "adminUserId": "00000000-0000-4000-a000-000000000001",
     "averyUserId": "00000000-0000-4000-a000-000000000002",
@@ -28,16 +29,48 @@
     },
     {
       "method": "POST",
+      "url": "/api/theme/#{bravoThemeId}",
+      "body": { "theme": {
+        "name": "Bravo Staff (Mantine look)",
+        "type": "simple",
+        "defaultMessages": "oauth2-authorize-page-title=Sign in - Peach Line Courier Staff",
+        "variables": {
+          "footerDisplay": true,
+          "pageBackgroundColor": "#f8f9fa", "panelBackgroundColor": "#ffffff",
+          "borderRadius": "0.5rem", "fontFamily": "Inter, system-ui, sans-serif",
+          "monoFontFamily": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+          "fontColor": "#000000", "monoFontColor": "#495057",
+          "linkTextColor": "#4c6ef5", "linkTextFocusColor": "#3b5bdb",
+          "primaryButtonColor": "#4c6ef5", "primaryButtonFocusColor": "#4263eb",
+          "primaryButtonTextColor": "#ffffff", "primaryButtonTextFocusColor": "#ffffff",
+          "deleteButtonColor": "#fa5252", "deleteButtonFocusColor": "#e03131",
+          "deleteButtonTextColor": "#ffffff", "deleteButtonTextFocusColor": "#ffffff",
+          "inputBackgroundColor": "#ffffff", "inputTextColor": "#000000", "inputIconColor": "#868e96",
+          "iconBackgroundColor": "#f1f3f5", "iconColor": "#868e96",
+          "alertBackgroundColor": "#ffffff", "alertFontColor": "#212529",
+          "errorFontColor": "#e03131", "errorIconColor": "#fa5252", "infoIconColor": "#4c6ef5"
+        } } }
+    },
+    {
+      "method": "PATCH",
+      "url": "/api/tenant/#{FUSIONAUTH_TENANT_ID}",
+      "contentType": "application/merge-patch+json",
+      "body": { "tenant": { "themeId": "#{bravoThemeId}" } }
+    },
+    {
+      "method": "POST",
       "url": "/api/application/#{applicationId}",
       "body": {
         "application": {
           "name": "Bravo",
           "oauthConfiguration": {
             "authorizedRedirectURLs": [
+              "http://localhost:5200/",
               "http://localhost:3000/oauth-redirect",
               "http://localhost:9011/oauth2/callback"
             ],
             "authorizedOriginURLs": [
+              "http://localhost:5200",
               "http://localhost:3000"
             ],
             "clientSecret": "#{clientSecret}",
@@ -48,9 +81,9 @@
               "password"
             ],
             "generateRefreshTokens": true,
-            "logoutURL": "http://localhost:3000",
-            "proofKeyForCodeExchangePolicy": "NotRequired",
-            "requireClientAuthentication": true,
+            "logoutURL": "http://localhost:5200",
+            "proofKeyForCodeExchangePolicy": "Required",
+            "clientAuthenticationPolicy": "NotRequiredWhenUsingPKCE",
             "requireRegistration": true
           },
           "jwtConfiguration": {
@@ -61,24 +94,9 @@
             "timeToLiveInSeconds": 3600
           },
           "roles": [
-            {
-              "name": "admin",
-              "description": "Manage Bravo",
-              "isDefault": false,
-              "isSuperRole": true
-            },
-            {
-              "name": "member",
-              "description": "Standard Bravo user",
-              "isDefault": true,
-              "isSuperRole": false
-            },
-            {
-              "name": "viewer",
-              "description": "Read-only Bravo user",
-              "isDefault": false,
-              "isSuperRole": false
-            }
+            { "name": "manager", "description": "Dispatcher or fleet manager: assigns shipments, sees the whole fleet", "isDefault": false, "isSuperRole": false },
+            { "name": "driver",  "description": "Driver: works their own delivery queue", "isDefault": false, "isSuperRole": false },
+            { "name": "viewer",  "description": "Read-only fleet access", "isDefault": true, "isSuperRole": false }
           ]
         }
       }
@@ -109,7 +127,7 @@
       "body": {
         "registration": {
           "applicationId": "#{applicationId}",
-          "roles": ["admin"],
+          "roles": ["manager"],
           "verified": true
         },
         "skipVerification": true
@@ -132,7 +150,7 @@
         },
         "registration": {
           "applicationId": "#{applicationId}",
-          "roles": ["admin"],
+          "roles": ["driver"],
           "verified": true
         },
         "skipVerification": true
@@ -155,7 +173,7 @@
         },
         "registration": {
           "applicationId": "#{applicationId}",
-          "roles": ["member"],
+          "roles": ["driver"],
           "verified": true
         },
         "skipVerification": true
@@ -201,11 +219,25 @@
         },
         "registration": {
           "applicationId": "#{applicationId}",
-          "roles": ["member", "viewer"],
+          "roles": ["viewer"],
           "verified": true
         },
         "skipVerification": true
       }
+    },
+    {
+      "method": "PATCH",
+      "url": "/api/system-configuration",
+      "contentType": "application/merge-patch+json",
+      "body": { "systemConfiguration": { "corsConfiguration": {
+        "enabled": true,
+        "allowedOrigins": ["http://localhost:5200"],
+        "allowedMethods": ["GET", "POST", "OPTIONS"],
+        "allowedHeaders": ["Accept", "Access-Control-Request-Headers", "Access-Control-Request-Method", "Authorization", "Content-Type", "Last-Modified", "Origin", "X-FusionAuth-TenantId", "X-Requested-With"],
+        "exposedHeaders": ["Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"],
+        "allowCredentials": false,
+        "preflightMaxAgeInSeconds": 1800
+      } } }
     }
   ]
 }
