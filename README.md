@@ -27,21 +27,33 @@ Add more lines to `bin/sources.conf` as `name|git-url|branch` when new repos app
 
 ## Start
 
-Full local stack (FusionAuth + backend + staff web):
+All containers run under Docker Compose project **`fleet-tracker`**:
+
+| Container | Profile | Role |
+| --- | --- | --- |
+| `support-db` | support | Postgres for FusionAuth |
+| `support-fusionauth` | support | Auth |
+| `be-api` | backend | Spring API |
+| `web-staff` | web | staff-host + remotes |
 
 ```bash
-./bin/up.sh --update          # clone/pull sources if needed, then start all
-./bin/down.sh                 # stop backend, web, and support
-./bin/down.sh --keep-support  # stop app processes only
+./bin/up.sh --update          # clone/pull sources, start all profiles
+./bin/up.sh --only support    # just support-*
+./bin/up.sh --only backend    # just be-api
+./bin/up.sh --only web        # just web-staff
+./bin/down.sh                 # stop all
+./bin/down.sh --keep-support  # leave support-* up
 ```
 
-Support-only (auth):
+Backend-only / support-only:
 
 ```bash
-./services/support/bin/up.sh      # start + wait until /api/status is 200
-./services/support/bin/down.sh    # stop; keep volumes / seeded users
-./services/support/bin/reset.sh   # delete volumes, reseed, start again
+./services/backend/bin/up.sh
+./services/support/bin/up.sh
+./services/support/bin/reset.sh   # wipe FA volumes + reseed Kickstart
 ```
+
+Deprecate old per-folder compose projects (`fleet-tracker-platform`, `fleet-tracker-backend`); use root [`docker-compose.yml`](docker-compose.yml) only.
 
 | Script | Volumes | Kickstart / users |
 | --- | --- | --- |
@@ -51,11 +63,9 @@ Support-only (auth):
 
 `reset.sh` asks for confirmation unless you pass `-y`. Use it when you change `kickstart.json` or want a clean auth DB.
 
-After `./bin/up.sh`: FusionAuth http://localhost:9011/admin · backend http://localhost:18080 · staff web http://localhost:5200.
+After `./bin/up.sh`: FusionAuth http://localhost:9011/admin · be-api http://localhost:18080 · web-staff http://localhost:5200.
 
-Admin UI: http://localhost:9011/admin
-
-You can still use `docker compose` directly from `services/support` if you prefer.
+Raw Compose: `./bin/compose.sh --profile support --profile backend --profile web up -d`
 
 ## Application
 

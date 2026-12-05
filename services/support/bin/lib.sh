@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Shared helpers for support stack scripts.
+# Support stack = Compose profile "support" on project fleet-tracker.
 
-SUPPORT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-COMPOSE=(docker compose --project-directory "$SUPPORT_ROOT" -f "$SUPPORT_ROOT/docker-compose.yml")
+PLATFORM_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+COMPOSE=("${PLATFORM_ROOT}/bin/compose.sh" --profile support)
 STATUS_URL="${FUSIONAUTH_STATUS_URL:-http://localhost:9011/api/status}"
 ADMIN_URL="${FUSIONAUTH_ADMIN_URL:-http://localhost:9011/admin}"
 
@@ -23,7 +23,7 @@ wait_for_fusionauth() {
     sleep 2
   done
   echo "Timed out waiting for FusionAuth (last HTTP ${code:-none})." >&2
-  echo "Check: compose logs --tail 80 fusionauth" >&2
+  echo "Check: ./bin/compose.sh --profile support logs --tail 80 fusionauth" >&2
   return 1
 }
 
@@ -31,6 +31,7 @@ print_endpoints() {
   cat <<EOF
 Admin UI:  $ADMIN_URL
 Status:    $STATUS_URL
+Containers: support-db, support-fusionauth
 Personas:  see repo README or docs/fusionauth-oauth-primer.md
 EOF
 }
