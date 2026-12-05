@@ -1,1 +1,19 @@
 .DS_Store
+**/target/
+*.class
+.idea/
+*.iml
+
+# Sibling repos cloned by bin/update-source.sh
+/source/
+
+# PIDs / logs from bin/up.sh
+/.run/
+
+# Platform Playwright
+/e2e/node_modules/
+/e2e/playwright-report/
+/e2e/test-results/
+/e2e/blob-report/
+/e2e/playwright/.cache/
+

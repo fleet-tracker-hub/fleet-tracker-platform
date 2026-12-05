@@ -1,26 +1,61 @@
 # Fleet Tracker Platform
 
-Local platform repo. Authentication for support lives in `services/support` and runs FusionAuth 1.71.1 with PostgreSQL. User search uses the database, so OpenSearch is not part of this stack.
+Local platform repo. Authentication for support lives in `services/support` and runs FusionAuth 1.71.1 with PostgreSQL. User search uses the database, so OpenSearch is not part of this stack. Kickstart and a short note on what it does are under `services/support/fusionauth`.
 
 These credentials are for this machine only.
 
+Learning FusionAuth and OAuth first? Read [`docs/fusionauth-oauth-primer.md`](docs/fusionauth-oauth-primer.md).
+
+API style: [`docs/api-style-decision.md`](docs/api-style-decision.md). **Canonical staff contract** (OpenAPI + examples): [`fleet-tracker-api-spec`](https://github.com/fleet-tracker-hub/fleet-tracker-api-spec) → `./bin/update-source.sh api-spec` → `source/api-spec`.
+
+Backend implementation: [`fleet-tracker-backend`](https://github.com/fleet-tracker-hub/fleet-tracker-backend) (Java 25, Spring Boot 4.2). Clone with `./bin/update-source.sh backend` → `source/backend`.
+
+Playwright E2E lives in this platform repo under [`e2e/`](e2e/) (not in web). Run with `./bin/e2e.sh`.
+
+## Sibling sources
+
+Other hub repos clone under `source/<name>` (gitignored). Registry: `bin/sources.conf`.
+
+```bash
+./bin/update-source.sh              # clone/update all registered sources
+./bin/update-source.sh web          # → source/web
+./bin/update-source.sh backend      # → source/backend (fleet-tracker-backend)
+./bin/update-source.sh api-spec     # → source/api-spec (OpenAPI + examples)
+```
+
+Add more lines to `bin/sources.conf` as `name|git-url|branch` when new repos appear.
+
 ## Start
 
-From `services/support`:
+Full local stack (FusionAuth + backend + staff web):
 
 ```bash
-docker compose up -d
+./bin/up.sh --update          # clone/pull sources if needed, then start all
+./bin/down.sh                 # stop backend, web, and support
+./bin/down.sh --keep-support  # stop app processes only
 ```
 
-FusionAuth is ready when this returns `200`:
+Support-only (auth):
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:9011/api/status
+./services/support/bin/up.sh      # start + wait until /api/status is 200
+./services/support/bin/down.sh    # stop; keep volumes / seeded users
+./services/support/bin/reset.sh   # delete volumes, reseed, start again
 ```
+
+| Script | Volumes | Kickstart / users |
+| --- | --- | --- |
+| `services/support/bin/up.sh` | Creates if missing; leaves existing data alone | Runs only on a brand-new empty DB |
+| `services/support/bin/down.sh` | Kept (`db_data`, `fusionauth_config`) | Seeded personas stay |
+| `services/support/bin/reset.sh` | Removed via `docker compose down -v`, then stack comes back up | Kickstart runs again and recreates Bravo + personas |
+
+`reset.sh` asks for confirmation unless you pass `-y`. Use it when you change `kickstart.json` or want a clean auth DB.
+
+After `./bin/up.sh`: FusionAuth http://localhost:9011/admin · backend http://localhost:18080 · staff web http://localhost:5200.
 
 Admin UI: http://localhost:9011/admin
 
-Stop the stack with `docker compose down` from the same directory. Kickstart runs only against an empty database. To reseed users, run `docker compose down -v` and then `docker compose up -d`.
+You can still use `docker compose` directly from `services/support` if you prefer.
 
 ## Application
 
@@ -38,11 +73,13 @@ Password, authorization code, and refresh token grants are enabled. PKCE is not 
 
 | Persona | Email | Password | Roles |
 | --- | --- | --- | --- |
-| Alex Admin | `admin@bravo.local` | `Bravo-Admin-1!` | admin, and FusionAuth admin |
-| Avery Chen | `avery.chen@bravo.local` | `Bravo-Avery-1!` | admin |
-| Jordan Hale | `jordan.hale@bravo.local` | `Bravo-Jordan-1!` | member |
+| Alex Manager | `admin@bravo.local` | `Bravo-Admin-1!` | manager (also FusionAuth admin) |
+| Avery Chen | `avery.chen@bravo.local` | `Bravo-Avery-1!` | driver |
+| Jordan Hale | `jordan.hale@bravo.local` | `Bravo-Jordan-1!` | driver |
 | Sam Okonkwo | `sam.okonkwo@bravo.local` | `Bravo-Sam-1!` | viewer |
-| Morgan Ellis | `morgan.ellis@bravo.local` | `Bravo-Morgan-1!` | member, viewer |
+| Morgan Ellis | `morgan.ellis@bravo.local` | `Bravo-Morgan-1!` | manager, viewer |
+
+After changing Kickstart roles, run `./services/support/bin/reset.sh -y` so FusionAuth reseeds.
 
 ## Login
 
