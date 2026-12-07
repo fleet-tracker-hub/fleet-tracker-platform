@@ -13,13 +13,15 @@ DO_UPDATE=0
 START_SUPPORT=1
 START_BACKEND=1
 START_WEB=1
+START_WEB_DEV=0
 
 usage() {
   cat <<EOF
-Usage: $(basename "$0") [--update] [--only support|backend|web] [--no-support] [--no-backend] [--no-web]
+Usage: $(basename "$0") [--update] [--only support|backend|web|web-dev] [--no-support] [--no-backend] [--no-web]
 
   Project: fleet-tracker
   Containers: support-db, support-fusionauth, be-api, web-staff
+  (--only web-dev starts web-staff-dev, Vite with hot reload, instead of web-staff)
 
   --update              Clone/pull api-spec, backend, web first
   --only <profile>      Start only that profile
@@ -36,7 +38,7 @@ while [[ $# -gt 0 ]]; do
     --update) DO_UPDATE=1 ;;
     --only)
       shift
-      [[ $# -gt 0 ]] || { echo "--only needs support|backend|web" >&2; exit 1; }
+      [[ $# -gt 0 ]] || { echo "--only needs support|backend|web|web-dev" >&2; exit 1; }
       START_SUPPORT=0
       START_BACKEND=0
       START_WEB=0
@@ -44,6 +46,7 @@ while [[ $# -gt 0 ]]; do
         support) START_SUPPORT=1 ;;
         backend) START_BACKEND=1 ;;
         web) START_WEB=1 ;;
+        web-dev) START_WEB_DEV=1 ;;
         *) echo "Unknown profile: $1" >&2; usage; exit 1 ;;
       esac
       ;;
@@ -80,6 +83,7 @@ PROFILES=()
 [[ "$START_SUPPORT" -eq 1 ]] && PROFILES+=(--profile support)
 [[ "$START_BACKEND" -eq 1 ]] && PROFILES+=(--profile backend)
 [[ "$START_WEB" -eq 1 ]] && PROFILES+=(--profile web)
+[[ "$START_WEB_DEV" -eq 1 ]] && PROFILES+=(--profile web-dev)
 
 if [[ ${#PROFILES[@]} -eq 0 ]]; then
   echo "Nothing to start (all profiles disabled)." >&2
@@ -94,19 +98,21 @@ if [[ "$START_BACKEND" -eq 1 && ! -f "$ROOT/source/api-spec/openapi.yaml" ]]; th
   echo "Missing source/api-spec. Run: ./bin/update-source.sh api-spec" >&2
   exit 1
 fi
-if [[ "$START_WEB" -eq 1 && ! -d "$ROOT/source/web" ]]; then
+if [[ ( "$START_WEB" -eq 1 || "$START_WEB_DEV" -eq 1 ) && ! -d "$ROOT/source/web" ]]; then
   echo "Missing source/web. Run: ./bin/update-source.sh web" >&2
   exit 1
 fi
 
 echo "== fleet-tracker up ${PROFILES[*]} =="
 BUILD_ARGS=()
-[[ "$START_BACKEND" -eq 1 ]] && BUILD_ARGS+=(--build)
+# backend and web are built from source/*, so rebuild to pick up pulled changes
+# (Docker's layer cache makes this fast when nothing changed).
+[[ "$START_BACKEND" -eq 1 || "$START_WEB" -eq 1 || "$START_WEB_DEV" -eq 1 ]] && BUILD_ARGS+=(--build)
 "${COMPOSE[@]}" "${PROFILES[@]}" up -d "${BUILD_ARGS[@]}"
 
 [[ "$START_SUPPORT" -eq 1 ]] && wait_http "$FA_STATUS_URL" "support-fusionauth" 120
 [[ "$START_BACKEND" -eq 1 ]] && wait_http "${API_BASE_URL}/v1/health" "be-api" 120
-[[ "$START_WEB" -eq 1 ]] && wait_http "$STAFF_HOST_URL" "web-staff" 180
+[[ "$START_WEB" -eq 1 || "$START_WEB_DEV" -eq 1 ]] && wait_http "$STAFF_HOST_URL" "web-staff" 180
 
 cat <<EOF
 

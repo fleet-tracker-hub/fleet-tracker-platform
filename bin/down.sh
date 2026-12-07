@@ -32,7 +32,7 @@ done
 SERVICES=()
 [[ "$STOP_SUPPORT" -eq 1 ]] && SERVICES+=(db fusionauth)
 [[ "$STOP_BACKEND" -eq 1 ]] && SERVICES+=(backend)
-[[ "$STOP_WEB" -eq 1 ]] && SERVICES+=(web)
+[[ "$STOP_WEB" -eq 1 ]] && SERVICES+=(web web-dev)
 
 if [[ ${#SERVICES[@]} -eq 0 ]]; then
   echo "Nothing to stop (all --keep-* set)."
@@ -41,7 +41,7 @@ fi
 
 echo "== fleet-tracker stop: ${SERVICES[*]} =="
 # Profiles must be enabled for compose to know about the services when stopping.
-PROFILES=(--profile support --profile backend --profile web)
+PROFILES=(--profile support --profile backend --profile web --profile web-dev)
 "${COMPOSE[@]}" "${PROFILES[@]}" stop "${SERVICES[@]}" 2>/dev/null || true
 "${COMPOSE[@]}" "${PROFILES[@]}" rm -f "${SERVICES[@]}" 2>/dev/null || true
 

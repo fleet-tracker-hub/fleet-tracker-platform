@@ -1,40 +1,79 @@
 # Fleet Tracker Platform
 
-Local platform repo. Authentication for support lives in `services/support` and runs FusionAuth 1.71.1 with PostgreSQL. User search uses the database, so OpenSearch is not part of this stack. Kickstart and a short note on what it does are under `services/support/fusionauth`.
+This is where local development starts. One Docker Compose project (`fleet-tracker`) runs auth (FusionAuth + Postgres), the Spring API, and the staff web app, and this repo pulls the sibling repos it needs.
 
-These credentials are for this machine only.
+All credentials in this README are local demo values for your machine only.
 
-Learning FusionAuth and OAuth first? Read [`docs/fusionauth-oauth-primer.md`](docs/fusionauth-oauth-primer.md).
+## Developer quickstart
 
-API style: [`docs/api-style-decision.md`](docs/api-style-decision.md). **Canonical staff contract** (OpenAPI + examples): [`fleet-tracker-api-spec`](https://github.com/fleet-tracker-hub/fleet-tracker-api-spec) → `./bin/update-source.sh api-spec` → `source/api-spec`.
+**Prereqs:** Docker Desktop. Node 22+ is only needed if you run web outside Docker, and Java 25 only if you run the backend outside Docker.
 
-Backend implementation: [`fleet-tracker-backend`](https://github.com/fleet-tracker-hub/fleet-tracker-backend) (Java 25, Spring Boot 4.2). Clone with `./bin/update-source.sh backend` → `source/backend`.
+1. Clone this repo, then pull the sibling repos and start everything:
 
-Playwright E2E lives in this platform repo under [`e2e/`](e2e/) (not in web). Run with `./bin/e2e.sh`.
+   ```bash
+   ./bin/up.sh --update
+   ```
+
+2. Open:
+   - Staff app: http://localhost:5200 (sign in as Alex: `admin@bravo.local` / `Bravo-Admin-1!`)
+   - API: http://localhost:18080
+   - FusionAuth admin: http://localhost:9011/admin (same Alex login)
+
+3. Stop everything with `./bin/down.sh`. To wipe auth and reseed the personas, run `./services/support/bin/reset.sh -y`.
+
+### Frontend devs: hot reload
+
+To edit web with Vite hot reload instead of the `web-staff` container:
+
+```bash
+./bin/up.sh --only support
+./bin/up.sh --only backend
+cd source/web && npm install && npm run dev:staff   # or your own web checkout
+```
+
+Then open http://localhost:5200. Use `localhost`, not `127.0.0.1`, or sign-in redirects and CORS won't match.
+
+## Repo map
+
+| Repo | What it is | Local path |
+| --- | --- | --- |
+| this repo | Compose, FusionAuth Kickstart, E2E tests, scripts | `.` |
+| [`fleet-tracker-web`](https://github.com/fleet-tracker-hub/fleet-tracker-web) | staff-host + remotes (React, Nx, Module Federation) | `source/web` |
+| [`fleet-tracker-backend`](https://github.com/fleet-tracker-hub/fleet-tracker-backend) | Spring Boot 4.2 API, Java 25 | `source/backend` |
+| [`fleet-tracker-api-spec`](https://github.com/fleet-tracker-hub/fleet-tracker-api-spec) | Canonical staff API contract (OpenAPI + examples) | `source/api-spec` |
+
+Docs in this repo:
+
+- New to FusionAuth or OAuth? Start with [`docs/fusionauth-oauth-primer.md`](docs/fusionauth-oauth-primer.md).
+- Why the API looks the way it does: [`docs/api-style-decision.md`](docs/api-style-decision.md).
+- Kickstart (the file that seeds FusionAuth) and a note on what it does: `services/support/fusionauth`.
+- Playwright E2E tests live here in [`e2e/`](e2e/), not in web. Run them with `./bin/e2e.sh`.
+
+FusionAuth runs version 1.71.1 on PostgreSQL. User search uses the database, so OpenSearch is not part of this stack.
 
 ## Sibling sources
 
-Other hub repos clone under `source/<name>` (gitignored). Registry: `bin/sources.conf`.
+The sibling repos clone into `source/<name>`, which is gitignored. The list lives in `bin/sources.conf`.
 
 ```bash
-./bin/update-source.sh              # clone/update all registered sources
-./bin/update-source.sh web          # → source/web
-./bin/update-source.sh backend      # → source/backend (fleet-tracker-backend)
-./bin/update-source.sh api-spec     # → source/api-spec (OpenAPI + examples)
+./bin/update-source.sh              # clone or update all registered sources
+./bin/update-source.sh web          # source/web
+./bin/update-source.sh backend      # source/backend
+./bin/update-source.sh api-spec     # source/api-spec
 ```
 
-Add more lines to `bin/sources.conf` as `name|git-url|branch` when new repos appear.
+To register a new repo, add a line to `bin/sources.conf` as `name|git-url|branch`.
 
-## Start
+## Start and stop
 
-All containers run under Docker Compose project **`fleet-tracker`**:
+All containers run under the Compose project `fleet-tracker`, defined in the root [`docker-compose.yml`](docker-compose.yml):
 
-| Container | Profile | Role |
-| --- | --- | --- |
-| `support-db` | support | Postgres for FusionAuth |
-| `support-fusionauth` | support | Auth |
-| `be-api` | backend | Spring API |
-| `web-staff` | web | staff-host + remotes |
+| Container | Profile | Role | URL |
+| --- | --- | --- | --- |
+| `support-db` | support | Postgres for FusionAuth | |
+| `support-fusionauth` | support | Auth | http://localhost:9011/admin |
+| `be-api` | backend | Spring API | http://localhost:18080 |
+| `web-staff` | web | staff-host + remotes | http://localhost:5200 |
 
 ```bash
 ./bin/up.sh --update          # clone/pull sources, start all profiles
@@ -42,30 +81,24 @@ All containers run under Docker Compose project **`fleet-tracker`**:
 ./bin/up.sh --only backend    # just be-api
 ./bin/up.sh --only web        # just web-staff
 ./bin/down.sh                 # stop all
-./bin/down.sh --keep-support  # leave support-* up
+./bin/down.sh --keep-support  # stop all but leave support-* up
 ```
 
-Backend-only / support-only:
+Raw Compose, if you need it: `./bin/compose.sh --profile support --profile backend --profile web up -d`
 
-```bash
-./services/backend/bin/up.sh
-./services/support/bin/up.sh
-./services/support/bin/reset.sh   # wipe FA volumes + reseed Kickstart
-```
+Don't run `docker compose` from inside `services/support` or the backend repo. The old per-folder Compose projects (`fleet-tracker-platform`, `fleet-tracker-backend`) are deprecated; use the scripts above.
 
-Deprecate old per-folder compose projects (`fleet-tracker-platform`, `fleet-tracker-backend`); use root [`docker-compose.yml`](docker-compose.yml) only.
+### Auth data and Kickstart
+
+Kickstart only runs on an empty FusionAuth database, so changes to `kickstart.json` need a reset.
 
 | Script | Volumes | Kickstart / users |
 | --- | --- | --- |
-| `services/support/bin/up.sh` | Creates if missing; leaves existing data alone | Runs only on a brand-new empty DB |
+| `services/support/bin/up.sh` | Created if missing; existing data left alone | Runs only on a brand-new empty DB |
 | `services/support/bin/down.sh` | Kept (`db_data`, `fusionauth_config`) | Seeded personas stay |
-| `services/support/bin/reset.sh` | Removed via `docker compose down -v`, then stack comes back up | Kickstart runs again and recreates Bravo + personas |
+| `services/support/bin/reset.sh` | Removed (`docker compose down -v`), then the stack comes back up | Runs again and recreates Bravo + personas |
 
-`reset.sh` asks for confirmation unless you pass `-y`. Use it when you change `kickstart.json` or want a clean auth DB.
-
-After `./bin/up.sh`: FusionAuth http://localhost:9011/admin · be-api http://localhost:18080 · web-staff http://localhost:5200.
-
-Raw Compose: `./bin/compose.sh --profile support --profile backend --profile web up -d`
+`reset.sh` asks for confirmation unless you pass `-y`. To check that Kickstart finished, look for its summary in `./bin/compose.sh logs support-fusionauth`.
 
 ## Application
 
@@ -76,8 +109,12 @@ Raw Compose: `./bin/compose.sh --profile support --profile backend --profile web
 | Client secret | `bravo-local-client-secret` |
 | API key | `bravo-local-dev-api-key` |
 | Issuer | `http://localhost:9011` |
+| Roles | `manager`, `driver`, `viewer` (default) |
+| Redirect URIs | `http://localhost:5200/`, `http://localhost:3000/oauth-redirect` |
 
-Password, authorization code, and refresh token grants are enabled. PKCE is not required for local clients.
+Authorization code, refresh token, and password grants are enabled. PKCE is required for the authorization code flow, and clients using PKCE (like staff-host) don't send the client secret. The password and refresh grants below still use the secret.
+
+The login pages use the "Bravo Staff" Simple Theme so they match staff-host's Mantine look.
 
 ## Personas
 
@@ -87,11 +124,13 @@ Password, authorization code, and refresh token grants are enabled. PKCE is not 
 | Avery Chen | `avery.chen@bravo.local` | `Bravo-Avery-1!` | driver |
 | Jordan Hale | `jordan.hale@bravo.local` | `Bravo-Jordan-1!` | driver |
 | Sam Okonkwo | `sam.okonkwo@bravo.local` | `Bravo-Sam-1!` | viewer |
-| Morgan Ellis | `morgan.ellis@bravo.local` | `Bravo-Morgan-1!` | manager, viewer |
+| Morgan Ellis | `morgan.ellis@bravo.local` | `Bravo-Morgan-1!` | viewer |
 
 After changing Kickstart roles, run `./services/support/bin/reset.sh -y` so FusionAuth reseeds.
 
-## Login
+## Getting tokens from the command line
+
+The staff app handles sign-in for you. These are for testing the API by hand.
 
 Password grant:
 
