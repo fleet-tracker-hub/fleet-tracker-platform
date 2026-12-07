@@ -2,7 +2,8 @@
 # Profiles (pick any combination):
 #   support  → support-db, support-fusionauth
 #   backend  → be-api
-#   web      → web-staff
+#   web      → web-staff      (nginx, built in Docker; the default)
+#   web-dev  → web-staff-dev  (Vite hot reload; use instead of web)
 #
 #   ./bin/up.sh
 #   ./bin/up.sh --only support
@@ -77,33 +78,52 @@ services:
       retries: 12
       start_period: 40s
 
+  # Default web: the production-style image (nginx serving staff-host :5200 and
+  # the dispatch/map remotes :5201/:5202). Everything is built inside Docker, so
+  # the host needs no Node. No hot reload: use the web-dev profile for that.
   web:
     profiles: [web]
     container_name: web-staff
-    image: node:22-bookworm
-    working_dir: /workspace
-    volumes:
-      # Source from host; Linux node_modules must NOT reuse macOS natives.
-      - ./source/web:/workspace
-      - web_node_modules:/workspace/node_modules
-      - web_npm_cache:/workspace/.npm-cache
+    build:
+      context: ./source/web
+      target: prod
+      args:
+        # Public demo persona (Alex, manager). The backend is still in
+        # bearer-user-id mode, so API calls carry this until it validates JWTs.
+        VITE_DEV_BEARER: ${VITE_DEV_BEARER:-00000000-0000-4000-a000-000000000001}
+    image: fleet-tracker-web-staff:local
     environment:
-      npm_config_cache: /workspace/.npm-cache
-      NX_DAEMON: "false"
+      # nginx proxies /v1 here (container-to-container, so not localhost).
+      API_UPSTREAM: http://be-api:18080
     ports:
       - "5200:5200"
       - "5201:5201"
       - "5202:5202"
-    command:
-      - bash
-      - -lc
-      - |
-        set -euo pipefail
-        if [[ ! -x node_modules/.bin/nx ]]; then
-          echo "Installing npm deps inside web-staff (Linux)..."
-          npm install
-        fi
-        npm run dev:staff -- --host=0.0.0.0
+    restart: unless-stopped
+
+  # Optional: Vite dev servers with hot reload from your checkout in source/web.
+  # Same ports as `web`, so run one or the other.
+  #   ./bin/up.sh --only web-dev
+  web-dev:
+    profiles: [web-dev]
+    container_name: web-staff-dev
+    build:
+      context: ./source/web
+      target: dev
+    image: fleet-tracker-web-staff:dev
+    working_dir: /workspace
+    volumes:
+      # Source from host. Linux node_modules live in a named volume and must NOT
+      # reuse macOS natives; the entrypoint re-runs `npm ci` if the lockfile changes.
+      - ./source/web:/workspace
+      - web_node_modules:/workspace/node_modules
+      - web_npm_cache:/root/.npm
+    environment:
+      API_PROXY_TARGET: http://be-api:18080
+    ports:
+      - "5200:5200"
+      - "5201:5201"
+      - "5202:5202"
     restart: unless-stopped
 
 volumes:
