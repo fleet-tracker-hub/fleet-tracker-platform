@@ -83,7 +83,7 @@
             "generateRefreshTokens": true,
             "logoutURL": "http://localhost:5200",
             "proofKeyForCodeExchangePolicy": "Required",
-            "clientAuthenticationPolicy": "NotRequiredWhenUsingPKCE",
+            "clientAuthenticationPolicy": "NotRequired",
             "requireRegistration": true
           },
           "jwtConfiguration": {
